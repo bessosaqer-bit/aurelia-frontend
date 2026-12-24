@@ -1,0 +1,6 @@
+{
+  "name": "أوريليا — متجر مستحضرات التجميل الفاخرة",
+  "description": "متجر كوزمتكس إلكتروني متكامل متعدد الصفحات بتقنية Vue.js و Vue Router و Pinia و Axios مع نظام صلاحيات متعدد وحسابات شخصية ومركز إشعارات.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,30 @@
+{
+  "name": "aurelia-cosmetics-store",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node server.js",
+    "build": "vite build",
+    "start": "node server.js",
+    "preview": "vite preview",
+    "clean": "rm -rf dist",
+    "lint": "node --check server.js && node --check server/store.js && node --check vite.config.js && node --check src/main.js && node --check src/router/index.js && node --check src/services/api.js && node --check src/stores/auth.js && node --check src/stores/cart.js && node --check src/stores/notifications.js && node --check src/stores/products.js && node --check src/stores/toast.js"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.3.3",
+    "@vitejs/plugin-vue": "^6.1.1",
+    "axios": "^1.22.0",
+    "dotenv": "^17.2.3",
+    "express": "^4.21.2",
+    "lucide-vue-next": "^1.0.0",
+    "pinia": "^4.1.1",
+    "vite": "^8.3.0",
+    "vue": "^3.5.47",
+    "vue-router": "^5.7.2"
+  },
+  "devDependencies": {
+    "autoprefixer": "^10.4.21",
+    "tailwindcss": "^4.3.3"
+  }
+}
