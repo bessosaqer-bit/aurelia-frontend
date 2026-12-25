@@ -1,10 +1,12 @@
 <script setup>
-import { ArrowLeft } from 'lucide-vue-next';
+import { ArrowLeft, ArrowRight, Sparkles } from 'lucide-vue-next';
 import { onMounted } from 'vue';
 import { RouterLink } from 'vue-router';
 import ProductSlider from '@/src/components/ProductSlider.vue';
+import { usePreferencesStore } from '@/src/stores/preferences.js';
 import { useProductsStore } from '@/src/stores/products.js';
 
+const prefs = usePreferencesStore();
 const productsStore = useProductsStore();
 
 onMounted(() => {
@@ -18,15 +20,16 @@ onMounted(() => {
     <section class="mx-auto max-w-6xl px-4 pt-8 pb-12 sm:px-6 lg:pt-10">
       <div class="flex flex-wrap items-end justify-between gap-4 border-b border-[rgba(24,22,21,0.09)] pb-5">
         <div>
-          <p class="text-xs font-medium text-[#7A2E3A]">إصدارات أوريليا · عرض تفاعلي</p>
-          <h1 class="mt-1 text-2xl font-bold text-[#181615] sm:text-3xl">تشكيلة مستحضرات أوريليا</h1>
+          <p class="text-xs font-medium text-[#7A2E3A]">{{ prefs.t('homeKicker') }}</p>
+          <h1 class="mt-1 text-2xl font-bold text-[#181615] sm:text-3xl">{{ prefs.t('homeTitle') }}</h1>
         </div>
         <RouterLink
           to="/shop"
           class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#181615] hover:text-[#7A2E3A] transition-colors whitespace-nowrap shrink-0"
         >
-          <span>عرض الكتالوج الكامل</span>
-          <ArrowLeft class="h-4 w-4" aria-hidden="true" />
+          <span>{{ prefs.t('viewFullCatalog') }}</span>
+          <ArrowLeft v-if="prefs.isRtl" class="h-4 w-4" aria-hidden="true" />
+          <ArrowRight v-else class="h-4 w-4" aria-hidden="true" />
         </RouterLink>
       </div>
 
@@ -47,29 +50,37 @@ onMounted(() => {
         >
           <div>
             <p class="text-xs font-medium text-[#625D58]">
-              دار أوريليا للعناية النباتية · مجموعة 2026
+              {{ prefs.t('bannerKicker') }}
             </p>
             <h2 class="mt-4 text-3xl font-bold leading-tight text-[#181615] sm:text-4xl">
-              تركيبات نباتية نقية لإشراقة بشرة متوازنة
+              {{ prefs.t('bannerTitle') }}
             </h2>
             <p class="mt-4 max-w-md text-base leading-relaxed text-[#625D58]">
-              مستحضرات تجميل وعناية فائقة النقاء تجمع بين السيراميد الحيوي وخلاصة الورد الدمشقي، مصممة لروتين يومي هادئ ونتائج ملموسة.
+              {{ prefs.t('bannerBody') }}
             </p>
           </div>
 
-          <div class="mt-8 flex flex-wrap items-center gap-4">
+          <div class="mt-8 flex flex-wrap items-center gap-3">
             <RouterLink
               to="/shop"
               class="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#7A2E3A] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#61232D]"
             >
-              <span>تسوقي المجموعة</span>
-              <ArrowLeft class="h-4 w-4" aria-hidden="true" />
+              <span>{{ prefs.t('shopCollection') }}</span>
+              <ArrowLeft v-if="prefs.isRtl" class="h-4 w-4" aria-hidden="true" />
+              <ArrowRight v-else class="h-4 w-4" aria-hidden="true" />
+            </RouterLink>
+            <RouterLink
+              to="/skin-analyzer"
+              class="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#7A2E3A]/35 bg-white px-5 py-3 text-sm font-semibold text-[#7A2E3A] transition-colors hover:bg-[#FAF9F7]"
+            >
+              <Sparkles class="h-4 w-4" aria-hidden="true" />
+              <span>{{ prefs.t('trySkinAnalyzer') }}</span>
             </RouterLink>
             <RouterLink
               to="/offers"
-              class="inline-flex min-h-[44px] items-center rounded-lg border border-[rgba(24,22,21,0.16)] bg-white px-5 py-3 text-sm font-medium text-[#181615] transition-colors hover:bg-[#FAF9F7]"
+              class="inline-flex min-h-[44px] items-center px-1 text-sm font-medium text-[#625D58] underline underline-offset-4 transition-colors hover:text-[#181615]"
             >
-              العروض وكوبونات الخصم
+              {{ prefs.t('offersCoupons') }}
             </RouterLink>
           </div>
         </div>
@@ -90,37 +101,40 @@ onMounted(() => {
       <div class="rounded-2xl border border-[rgba(24,22,21,0.08)] bg-[#F3F1ED] p-8 sm:p-10">
         <div class="flex flex-wrap items-end justify-between gap-4">
           <div class="max-w-xl">
-            <h2 class="text-2xl font-bold text-[#181615]">معايير الصياغة والخدمة في أوريليا</h2>
+            <h2 class="text-2xl font-bold text-[#181615]">{{ prefs.t('pillarsTitle') }}</h2>
             <p class="mt-2 text-sm leading-relaxed text-[#625D58]">
-              كل عبوة تخضع لاختبارات الثبات والنقاء مع تتبع فوري لحالة الطلبات عبر مركز الإشعارات الشخصي.
+              {{ prefs.t('pillarsDesc') }}
             </p>
           </div>
           <RouterLink
             to="/about"
             class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#7A2E3A] hover:underline whitespace-nowrap shrink-0"
           >
-            <span>من نحن وقصة الدار</span>
-            <ArrowLeft class="h-4 w-4" aria-hidden="true" />
+            <span>{{ prefs.t('aboutStory') }}</span>
+            <ArrowLeft v-if="prefs.isRtl" class="h-4 w-4" aria-hidden="true" />
+            <ArrowRight v-else class="h-4 w-4" aria-hidden="true" />
           </RouterLink>
         </div>
 
         <div class="mt-8 grid grid-cols-1 gap-8 border-t border-[rgba(24,22,21,0.08)] pt-8 md:grid-cols-3">
           <div>
-            <h3 class="text-base font-semibold text-[#181615]">01. مكونات نباتية موثقة</h3>
+            <h3 class="text-base font-semibold text-[#181615]">{{ prefs.t('pillar1Title') }}</h3>
             <p class="mt-2 text-sm leading-relaxed text-[#625D58]">
-              تركيبات خالية من السيليكون والعطور الصناعية القاسية، بتركيز واضح للمواد الفعالة على كل بطاقة منتج.
+              {{ prefs.t('pillar1Body') }}
             </p>
           </div>
           <div>
-            <h3 class="text-base font-semibold text-[#181615]">02. متابعة فورية للطلبات</h3>
+            <h3 class="text-base font-semibold text-[#181615]">{{ prefs.t('pillar2Title') }}</h3>
             <p class="mt-2 text-sm leading-relaxed text-[#625D58]">
-              يرسل المتجر إشعاراً فورياً لحسابك الشخصي عند تأكيد الطلب أو تجهيزه أو شحنه حتى لحظة التسليم.
+              {{ prefs.t('pillar2Body') }}
             </p>
           </div>
           <div>
-            <h3 class="text-base font-semibold text-[#181615]">03. توصيل مجاني فوق 350 ر.س</h3>
+            <h3 class="text-base font-semibold text-[#181615]">
+              {{ prefs.t('pillar3Title', { amount: prefs.formatPrice(350) }) }}
+            </h3>
             <p class="mt-2 text-sm leading-relaxed text-[#625D58]">
-              تغليف حراري يحفظ جودة السيروم والكريمات مع خيار الدفع عند الاستلام أو المحافظ والبطاقة.
+              {{ prefs.t('pillar3Body') }}
             </p>
           </div>
         </div>

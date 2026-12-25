@@ -4,9 +4,11 @@ import { computed, onMounted, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import { api, getApiErrorMessage } from '@/src/services/api.js';
 import { useNotificationsStore } from '@/src/stores/notifications.js';
+import { usePreferencesStore } from '@/src/stores/preferences.js';
 import { useProductsStore } from '@/src/stores/products.js';
 import { useToastStore } from '@/src/stores/toast.js';
 
+const prefs = usePreferencesStore();
 const productsStore = useProductsStore();
 const notificationsStore = useNotificationsStore();
 const toast = useToastStore();
@@ -285,7 +287,7 @@ async function deletePromotion(promo) {
     <section class="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <div class="rounded-xl border border-[rgba(24,22,21,0.09)] bg-white p-5">
         <p class="text-xs text-[#625D58]">إجمالي المبيعات</p>
-        <p class="font-mono-num mt-2 text-2xl font-bold text-[#181615]">{{ totalRevenue }} ر.س</p>
+        <p class="font-mono-num mt-2 text-2xl font-bold text-[#181615]">{{ prefs.formatPrice(totalRevenue) }}</p>
       </div>
       <div class="rounded-xl border border-[rgba(24,22,21,0.09)] bg-white p-5">
         <p class="text-xs text-[#625D58]">إجمالي الطلبات</p>
@@ -375,7 +377,7 @@ async function deletePromotion(promo) {
               <p v-if="order.paymentDetails" class="text-xs text-[#625D58]">{{ order.paymentDetails }}</p>
             </td>
             <td class="font-mono-num px-5 py-4 font-semibold text-[#181615]">
-              {{ order.total }} ر.س
+              {{ prefs.formatPrice(order.total) }}
               <span v-if="order.couponCode" class="block text-xs font-normal text-[#7A2E3A]">
                 كوبون: {{ order.couponCode }}
               </span>
@@ -430,7 +432,7 @@ async function deletePromotion(promo) {
               </div>
             </td>
             <td class="px-5 py-4 text-[#625D58]">{{ product.category }}</td>
-            <td class="font-mono-num px-5 py-4 font-semibold text-[#181615]">{{ product.price }} ر.س</td>
+            <td class="font-mono-num px-5 py-4 font-semibold text-[#181615]">{{ prefs.formatPrice(product.price) }}</td>
             <td class="font-mono-num px-5 py-4" :class="product.stock <= 5 ? 'font-bold text-[#7A2E3A]' : 'text-[#181615]'">
               {{ product.stock }}
             </td>
@@ -486,7 +488,7 @@ async function deletePromotion(promo) {
                   class="mt-1 h-10 w-full rounded-lg border border-[rgba(24,22,21,0.14)] bg-[#FAF9F7] px-3 text-sm focus:border-[#7A2E3A] focus:outline-none"
                 >
                   <option value="percent">نسبة مئوية (%)</option>
-                  <option value="fixed">مبلغ ثابت (ر.س)</option>
+                  <option value="fixed">مبلغ ثابت (₪)</option>
                 </select>
               </div>
             </div>
@@ -632,7 +634,7 @@ async function deletePromotion(promo) {
                   <p class="text-xs text-[#625D58]">{{ c.category }}</p>
                 </td>
                 <td class="font-mono-num px-4 py-3.5 text-xs font-semibold text-[#181615]">
-                  {{ c.discountType === 'percent' ? `${c.discountValue}%` : `${c.discountValue} ر.س` }}
+                  {{ c.discountType === 'percent' ? `${c.discountValue}%` : prefs.formatPrice(c.discountValue) }}
                 </td>
                 <td class="font-mono-num px-4 py-3.5 text-xs text-[#625D58]">{{ c.usageCount }}</td>
                 <td class="px-4 py-3.5">
@@ -734,7 +736,7 @@ async function deletePromotion(promo) {
             </div>
 
             <div>
-              <label class="block text-xs font-semibold text-[#181615]">السعر (ر.س)</label>
+              <label class="block text-xs font-semibold text-[#181615]">السعر الأساسي (₪)</label>
               <input
                 v-model.number="formPrice"
                 type="number"

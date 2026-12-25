@@ -3,6 +3,7 @@ import { useAuthStore } from '@/src/stores/auth.js';
 import AboutView from '@/src/views/AboutView.vue';
 import AdminDashboardView from '@/src/views/AdminDashboardView.vue';
 import AuthView from '@/src/views/AuthView.vue';
+import BeautyAdvisorView from '@/src/views/BeautyAdvisorView.vue';
 import CheckoutView from '@/src/views/CheckoutView.vue';
 import DashboardView from '@/src/views/DashboardView.vue';
 import HomeView from '@/src/views/HomeView.vue';
@@ -12,6 +13,8 @@ import OffersView from '@/src/views/OffersView.vue';
 import ProductDetailView from '@/src/views/ProductDetailView.vue';
 import ProfileView from '@/src/views/ProfileView.vue';
 import ShopView from '@/src/views/ShopView.vue';
+import SkinAnalyzerView from '@/src/views/SkinAnalyzerView.vue';
+import VirtualTryOnView from '@/src/views/VirtualTryOnView.vue';
 
 const router = createRouter({
   history: createWebHistory(),
@@ -22,6 +25,9 @@ const router = createRouter({
     { path: '/', name: 'home', component: HomeView },
     { path: '/shop', name: 'shop', component: ShopView },
     { path: '/offers', name: 'offers', component: OffersView },
+    { path: '/skin-analyzer', name: 'skin-analyzer', component: SkinAnalyzerView },
+    { path: '/virtual-try-on', name: 'virtual-try-on', component: VirtualTryOnView },
+    { path: '/beauty-advisor', name: 'beauty-advisor', component: BeautyAdvisorView },
     { path: '/about', name: 'about', component: AboutView },
     { path: '/product/:id', name: 'product-detail', component: ProductDetailView },
     { path: '/checkout', name: 'checkout', component: CheckoutView },

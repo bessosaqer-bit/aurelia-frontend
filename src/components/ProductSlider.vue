@@ -1,7 +1,7 @@
 <script setup>
-import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-vue-next";
-import { computed, onMounted, onUnmounted, ref, watch } from "vue";
-import ProductCard from "@/src/components/ProductCard.vue";
+import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-vue-next';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+import ProductCard from '@/src/components/ProductCard.vue';
 
 const props = defineProps({
   products: {
@@ -23,7 +23,7 @@ const touchStartX = ref(null);
 let timer = null;
 
 function updateVisibleCount() {
-  if (typeof window === "undefined") return;
+  if (typeof window === 'undefined') return;
   const width = window.innerWidth;
   if (width >= 1024) {
     visibleCount.value = 3;
@@ -37,9 +37,7 @@ function updateVisibleCount() {
   }
 }
 
-const maxIndex = computed(() =>
-  Math.max(0, props.products.length - visibleCount.value),
-);
+const maxIndex = computed(() => Math.max(0, props.products.length - visibleCount.value));
 
 const stepCount = computed(() => maxIndex.value + 1);
 
@@ -48,10 +46,8 @@ const trackTransform = computed(() => {
   return `translateX(${currentIndex.value * stepPercent}%)`;
 });
 
-const formattedIndex = computed(() =>
-  String(currentIndex.value + 1).padStart(2, "0"),
-);
-const formattedTotal = computed(() => String(stepCount.value).padStart(2, "0"));
+const formattedIndex = computed(() => String(currentIndex.value + 1).padStart(2, '0'));
+const formattedTotal = computed(() => String(stepCount.value).padStart(2, '0'));
 
 function nextSlide(loop = false) {
   if (maxIndex.value === 0) return;
@@ -81,15 +77,9 @@ function toggleAutoplay() {
 
 function startTimer() {
   stopTimer();
-  if (typeof window === "undefined") return;
-  const prefersReducedMotion = window.matchMedia(
-    "(prefers-reduced-motion: reduce)",
-  ).matches;
-  if (
-    prefersReducedMotion ||
-    isPaused.value ||
-    props.products.length <= visibleCount.value
-  ) {
+  if (typeof window === 'undefined') return;
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (prefersReducedMotion || isPaused.value || props.products.length <= visibleCount.value) {
     return;
   }
   timer = setInterval(() => {
@@ -131,17 +121,17 @@ watch(
       currentIndex.value = 0;
     }
     startTimer();
-  },
+  }
 );
 
 onMounted(() => {
   updateVisibleCount();
-  window.addEventListener("resize", updateVisibleCount);
+  window.addEventListener('resize', updateVisibleCount);
   startTimer();
 });
 
 onUnmounted(() => {
-  window.removeEventListener("resize", updateVisibleCount);
+  window.removeEventListener('resize', updateVisibleCount);
   stopTimer();
 });
 </script>
@@ -182,9 +172,7 @@ onUnmounted(() => {
     >
       <!-- Numeric Counter & Progress Indicator -->
       <div class="flex flex-1 items-center gap-4 min-w-[200px]">
-        <span
-          class="font-mono-num text-xs font-semibold text-[#181615] shrink-0"
-        >
+        <span class="font-mono-num text-xs font-semibold text-[#181615] shrink-0">
           {{ formattedIndex }} / {{ formattedTotal }}
         </span>
 
@@ -228,9 +216,7 @@ onUnmounted(() => {
         <button
           type="button"
           @click="toggleAutoplay"
-          :aria-label="
-            isPaused ? 'تشغيل العرض التلقائي' : 'إيقاف العرض التلقائي'
-          "
+          :aria-label="isPaused ? 'تشغيل العرض التلقائي' : 'إيقاف العرض التلقائي'"
           class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[rgba(24,22,21,0.14)] bg-white text-[#625D58] transition-colors hover:bg-[#F3F1ED] hover:text-[#181615]"
         >
           <Play v-if="isPaused" class="h-4 w-4" aria-hidden="true" />

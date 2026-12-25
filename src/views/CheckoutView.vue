@@ -6,12 +6,14 @@ import { api, getApiErrorMessage } from '@/src/services/api.js';
 import { useAuthStore } from '@/src/stores/auth.js';
 import { useCartStore } from '@/src/stores/cart.js';
 import { useNotificationsStore } from '@/src/stores/notifications.js';
+import { usePreferencesStore } from '@/src/stores/preferences.js';
 import { useProductsStore } from '@/src/stores/products.js';
 import { useToastStore } from '@/src/stores/toast.js';
 
 const auth = useAuthStore();
 const cart = useCartStore();
 const notifications = useNotificationsStore();
+const prefs = usePreferencesStore();
 const productsStore = useProductsStore();
 const toast = useToastStore();
 
@@ -64,7 +66,7 @@ async function handleApplyCoupon() {
   try {
     const applied = await cart.applyCoupon(couponCodeInput.value);
     couponCodeInput.value = '';
-    toast.show(`تم تفعيل الكوبون ${applied.code} — خصم ${applied.discountAmount} ر.س.`);
+    toast.show(`تم تفعيل الكوبون ${applied.code} — خصم ${prefs.formatPrice(applied.discountAmount)}.`);
   } catch (err) {
     toast.show(err instanceof Error ? err.message : 'كود الخصم غير صالح.', 'error');
   } finally {
@@ -137,11 +139,11 @@ async function submitOrder() {
           <span class="text-[#181615]">
             {{ item.name }} <span class="font-mono-num text-[#625D58]">× {{ item.quantity }}</span>
           </span>
-          <span class="font-mono-num font-semibold text-[#181615]">{{ item.price * item.quantity }} ر.س</span>
+          <span class="font-mono-num font-semibold text-[#181615]">{{ prefs.formatPrice(item.price * item.quantity) }}</span>
         </div>
         <div v-if="confirmedOrder.discountAmount > 0" class="flex justify-between py-2.5 text-[#7A2E3A]">
           <span>خصم الكوبون ({{ confirmedOrder.couponCode }})</span>
-          <span class="font-mono-num font-semibold">- {{ confirmedOrder.discountAmount }} ر.س</span>
+          <span class="font-mono-num font-semibold">- {{ prefs.formatPrice(confirmedOrder.discountAmount) }}</span>
         </div>
         <div class="flex flex-wrap justify-between gap-2 py-2.5 text-xs text-[#625D58]">
           <span>طريقة الدفع</span>
@@ -151,7 +153,7 @@ async function submitOrder() {
         </div>
         <div class="flex justify-between pt-3 font-bold text-[#181615]">
           <span>الإجمالي النهائي</span>
-          <span class="font-mono-num">{{ confirmedOrder.total }} ر.س</span>
+          <span class="font-mono-num">{{ prefs.formatPrice(confirmedOrder.total) }}</span>
         </div>
       </div>
 
@@ -204,7 +206,7 @@ async function submitOrder() {
           <div>
             <h1 class="text-2xl font-bold text-[#181615]">بيانات التوصيل والدفع</h1>
             <p class="mt-1 text-sm text-[#625D58]">
-              شراء مباشر دون الحاجة لتسجيل حساب · شحن مجاني فوق 350 ر.س
+              شراء مباشر دون الحاجة لتسجيل حساب · شحن مجاني فوق {{ prefs.formatPrice(350) }}
             </p>
           </div>
           <RouterLink
@@ -377,7 +379,7 @@ async function submitOrder() {
           :disabled="submitting"
           class="mt-7 w-full min-h-[46px] rounded-lg bg-[#7A2E3A] px-6 py-3 text-sm font-semibold text-white hover:bg-[#61232D] disabled:opacity-60"
         >
-          {{ submitting ? 'جاري تأكيد الطلب...' : `تأكيد الطلب (${cart.total} ر.س)` }}
+          {{ submitting ? 'جاري تأكيد الطلب...' : `تأكيد الطلب (${prefs.formatPrice(cart.total)})` }}
         </button>
       </form>
 
@@ -393,7 +395,7 @@ async function submitOrder() {
               </p>
             </div>
             <span class="font-mono-num font-semibold text-[#181615]">
-              {{ line.product.price * line.quantity }} ر.س
+              {{ prefs.formatPrice(line.product.price * line.quantity) }}
             </span>
           </li>
         </ul>
@@ -418,7 +420,7 @@ async function submitOrder() {
         <div class="mt-4 space-y-2 border-t border-[rgba(24,22,21,0.1)] pt-4 text-sm">
           <div class="flex justify-between text-[#625D58]">
             <span>المجموع الفرعي</span>
-            <span class="font-mono-num text-[#181615]">{{ cart.subtotal }} ر.س</span>
+            <span class="font-mono-num text-[#181615]">{{ prefs.formatPrice(cart.subtotal) }}</span>
           </div>
 
           <div v-if="cart.appliedCoupon" class="flex items-center justify-between text-[#7A2E3A]">
@@ -432,18 +434,18 @@ async function submitOrder() {
                 إزالة
               </button>
             </div>
-            <span class="font-mono-num font-semibold">- {{ cart.discountAmount }} ر.س</span>
+            <span class="font-mono-num font-semibold">- {{ prefs.formatPrice(cart.discountAmount) }}</span>
           </div>
 
           <div class="flex justify-between text-[#625D58]">
             <span>رسوم التوصيل</span>
             <span class="font-mono-num text-[#181615]">
-              {{ cart.shippingFee === 0 ? 'مجاني' : `${cart.shippingFee} ر.س` }}
+              {{ cart.shippingFee === 0 ? 'مجاني' : prefs.formatPrice(cart.shippingFee) }}
             </span>
           </div>
           <div class="flex justify-between border-t border-[rgba(24,22,21,0.1)] pt-2 text-base font-bold text-[#181615]">
             <span>الإجمالي النهائي</span>
-            <span class="font-mono-num">{{ cart.total }} ر.س</span>
+            <span class="font-mono-num">{{ prefs.formatPrice(cart.total) }}</span>
           </div>
         </div>
       </aside>

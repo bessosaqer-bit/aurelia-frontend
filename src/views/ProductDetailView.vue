@@ -5,6 +5,7 @@ import { RouterLink, useRoute } from 'vue-router';
 import { api, getApiErrorMessage } from '@/src/services/api.js';
 import { useAuthStore } from '@/src/stores/auth.js';
 import { useCartStore } from '@/src/stores/cart.js';
+import { usePreferencesStore } from '@/src/stores/preferences.js';
 import { useProductsStore } from '@/src/stores/products.js';
 import { useToastStore } from '@/src/stores/toast.js';
 
@@ -12,6 +13,7 @@ const route = useRoute();
 const auth = useAuthStore();
 const productsStore = useProductsStore();
 const cart = useCartStore();
+const prefs = usePreferencesStore();
 const toast = useToastStore();
 
 const product = ref(null);
@@ -158,7 +160,7 @@ async function submitReview() {
           <p class="mt-1 font-latin-display text-lg text-[#625D58]">{{ product.subtitle }}</p>
 
           <div class="mt-5 flex items-baseline justify-between border-y border-[rgba(24,22,21,0.08)] py-4">
-            <span class="font-mono-num text-2xl font-bold text-[#181615]">{{ product.price }} ر.س</span>
+            <span class="font-mono-num text-2xl font-bold text-[#181615]">{{ prefs.formatPrice(product.price) }}</span>
             <span
               class="text-xs font-semibold"
               :class="product.stock > 0 ? 'text-[#181615]' : 'text-[#7A2E3A]'"

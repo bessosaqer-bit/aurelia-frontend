@@ -6,12 +6,14 @@ import { api, getApiErrorMessage } from '@/src/services/api.js';
 import { useAuthStore } from '@/src/stores/auth.js';
 import { useCartStore } from '@/src/stores/cart.js';
 import { useNotificationsStore } from '@/src/stores/notifications.js';
+import { usePreferencesStore } from '@/src/stores/preferences.js';
 import { useProductsStore } from '@/src/stores/products.js';
 import { useToastStore } from '@/src/stores/toast.js';
 
 const router = useRouter();
 const auth = useAuthStore();
 const cart = useCartStore();
+const prefs = usePreferencesStore();
 const productsStore = useProductsStore();
 const notifications = useNotificationsStore();
 const toast = useToastStore();
@@ -350,7 +352,7 @@ function handleLogout() {
               <ul class="mt-4 space-y-1 text-sm text-[#625D58]">
                 <li v-for="item in order.items" :key="item.productId" class="flex justify-between">
                   <span>{{ item.name }} × {{ item.quantity }}</span>
-                  <span class="font-mono-num text-[#181615]">{{ item.price * item.quantity }} ر.س</span>
+                  <span class="font-mono-num text-[#181615]">{{ prefs.formatPrice(item.price * item.quantity) }}</span>
                 </li>
               </ul>
 
@@ -358,7 +360,7 @@ function handleLogout() {
                 <span>
                   الإجمالي ({{ order.city }}<template v-if="order.paymentDetails"> · {{ order.paymentDetails }}</template>)
                 </span>
-                <span class="font-mono-num">{{ order.total }} ر.س</span>
+                <span class="font-mono-num">{{ prefs.formatPrice(order.total) }}</span>
               </div>
             </article>
           </div>
@@ -389,7 +391,7 @@ function handleLogout() {
                   {{ prod.name }}
                 </RouterLink>
                 <p class="mt-0.5 text-xs text-[#625D58]">
-                  {{ prod.category }} · <span class="font-mono-num">{{ prod.price }} ر.س</span>
+                  {{ prod.category }} · <span class="font-mono-num">{{ prefs.formatPrice(prod.price) }}</span>
                 </p>
               </div>
               <div class="flex items-center gap-3">

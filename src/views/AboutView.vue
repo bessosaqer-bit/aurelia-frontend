@@ -2,6 +2,9 @@
 import { ArrowLeft, ArrowUpLeft } from 'lucide-vue-next';
 import { RouterLink } from 'vue-router';
 import SocialBrandIcon from '@/src/components/SocialBrandIcon.vue';
+import { usePreferencesStore } from '@/src/stores/preferences.js';
+
+const prefs = usePreferencesStore();
 
 const socialChannels = [
   {
@@ -117,7 +120,7 @@ const socialChannels = [
       </div>
 
       <div>
-        <p class="font-mono-num text-2xl font-bold text-[#7A2E3A]">350 ر.س</p>
+        <p class="font-mono-num text-2xl font-bold text-[#7A2E3A]">{{ prefs.formatPrice(350) }}</p>
         <p class="mt-1 text-sm font-semibold text-[#181615]">حد الشحن المجاني المبرد</p>
         <p class="mt-1 text-xs leading-relaxed text-[#625D58]">توصيل محفوظ الحرارة لحماية ثبات الفيتامينات والمستخلصات.</p>
       </div>

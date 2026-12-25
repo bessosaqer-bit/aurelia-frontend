@@ -15,10 +15,12 @@ import { RouterLink } from 'vue-router';
 import { api, getApiErrorMessage } from '@/src/services/api.js';
 import { useAuthStore } from '@/src/stores/auth.js';
 import { useNotificationsStore } from '@/src/stores/notifications.js';
+import { usePreferencesStore } from '@/src/stores/preferences.js';
 import { useProductsStore } from '@/src/stores/products.js';
 import { useToastStore } from '@/src/stores/toast.js';
 
 const auth = useAuthStore();
+const prefs = usePreferencesStore();
 const productsStore = useProductsStore();
 const notificationsStore = useNotificationsStore();
 const toast = useToastStore();
@@ -281,7 +283,7 @@ const userRoleSummary = computed(() => {
 });
 
 function formatCurrency(val) {
-  return new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(Number(val) || 0);
+  return prefs.formatNumberOnly(val);
 }
 
 function formatDate(iso) {
@@ -311,7 +313,7 @@ function exportOrdersCsv() {
     return;
   }
 
-  const header = ['رقم الطلب', 'العميل', 'المدينة', 'الحالة', 'المجموع (ر.س)', 'الكوبون', 'التاريخ'];
+  const header = ['رقم الطلب', 'العميل', 'المدينة', 'الحالة', `المجموع (${prefs.currency})`, 'الكوبون', 'التاريخ'];
   const csvEscape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const lines = [
     header.map(csvEscape).join(','),
@@ -321,7 +323,7 @@ function exportOrdersCsv() {
         o.customerName,
         o.city,
         statusLabelMap[o.status] || o.status,
-        o.total,
+        prefs.formatNumberOnly(o.total),
         o.couponCode || '',
         o.createdAt,
       ]
@@ -491,7 +493,7 @@ function exportOrdersCsv() {
           <template v-else>
             <p class="font-mono-num mt-2 text-2xl font-bold text-[#181615]">
               {{ formatCurrency(totalRevenue) }}
-              <span class="text-xs font-normal text-[#625D58]">ر.س</span>
+              <span class="text-xs font-normal text-[#625D58]">{{ prefs.currencyUnitLabel }}</span>
             </p>
             <p class="mt-1.5 text-xs text-[#625D58]">
               {{ activePeriodOrders.length }} طلب نشط ومكتمل
@@ -518,7 +520,7 @@ function exportOrdersCsv() {
           <template v-else>
             <p class="font-mono-num mt-2 text-2xl font-bold text-[#181615]">
               {{ formatCurrency(averageOrderValue) }}
-              <span class="text-xs font-normal text-[#625D58]">ر.س</span>
+              <span class="text-xs font-normal text-[#625D58]">{{ prefs.currencyUnitLabel }}</span>
             </p>
             <p class="mt-1.5 text-xs text-[#625D58]">
               دون احتساب الطلبات الملغاة
@@ -550,13 +552,13 @@ function exportOrdersCsv() {
             <div>
               <h2 class="text-base font-bold text-[#181615]">تطور المبيعات</h2>
               <p class="mt-0.5 text-xs text-[#625D58]">
-                إجمالي الإيرادات اليومية للطلبات غير الملغاة (ر.س)
+                إجمالي الإيرادات اليومية للطلبات غير الملغاة ({{ prefs.currencyUnitLabel }})
               </p>
             </div>
             <div v-if="hoveredBucket" class="text-xs text-[#181615]">
               <span>{{ hoveredBucket.label }}</span>
               <span class="mx-1.5 text-[#625D58]" aria-hidden="true">·</span>
-              <span class="font-mono-num font-bold text-[#7A2E3A]">{{ formatCurrency(hoveredBucket.revenue) }} ر.س</span>
+              <span class="font-mono-num font-bold text-[#7A2E3A]">{{ prefs.formatPrice(hoveredBucket.revenue) }}</span>
               <span class="mx-1.5 text-[#625D58]" aria-hidden="true">·</span>
               <span class="font-mono-num text-[#625D58]">{{ hoveredBucket.count }} طلب</span>
             </div>
@@ -694,7 +696,7 @@ function exportOrdersCsv() {
                   <td class="max-w-[240px] truncate py-2 pl-4 font-medium text-[#181615]">{{ item.name }}</td>
                   <td class="font-mono-num py-2 px-3 text-[#625D58]">{{ item.quantity }}</td>
                   <td class="font-mono-num py-2 pr-3 text-left font-semibold text-[#181615]">
-                    {{ formatCurrency(item.revenue) }} ر.س
+                    {{ prefs.formatPrice(item.revenue) }}
                   </td>
                 </tr>
               </tbody>
@@ -718,7 +720,7 @@ function exportOrdersCsv() {
                   <td class="font-mono-num py-2 px-3 text-[#625D58]">{{ cat.count }}</td>
                   <td class="font-mono-num py-2 px-3 text-[#625D58]">{{ cat.units }}</td>
                   <td class="font-mono-num py-2 pr-3 text-left font-semibold text-[#181615]">
-                    {{ formatCurrency(cat.value) }} ر.س
+                    {{ prefs.formatPrice(cat.value) }}
                   </td>
                 </tr>
               </tbody>
@@ -844,7 +846,7 @@ function exportOrdersCsv() {
                 <td class="px-5 py-2.5 text-[#625D58]">{{ order.city }}</td>
                 <td class="font-mono-num px-5 py-2.5 text-xs text-[#625D58]">{{ formatDate(order.createdAt) }}</td>
                 <td class="font-mono-num px-5 py-2.5 font-semibold text-[#181615]">
-                  {{ formatCurrency(order.total) }} ر.س
+                  {{ prefs.formatPrice(order.total) }}
                 </td>
                 <td class="px-5 py-2.5">
                   <select

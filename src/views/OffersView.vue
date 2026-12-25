@@ -5,10 +5,12 @@ import { RouterLink } from 'vue-router';
 import ProductSlider from '@/src/components/ProductSlider.vue';
 import { api, getApiErrorMessage } from '@/src/services/api.js';
 import { useCartStore } from '@/src/stores/cart.js';
+import { usePreferencesStore } from '@/src/stores/preferences.js';
 import { useProductsStore } from '@/src/stores/products.js';
 import { useToastStore } from '@/src/stores/toast.js';
 
 const cart = useCartStore();
+const prefs = usePreferencesStore();
 const productsStore = useProductsStore();
 const toast = useToastStore();
 
@@ -51,7 +53,7 @@ async function copyCouponCode(code) {
 async function applyCouponToBag(code) {
   try {
     const applied = await cart.applyCoupon(code);
-    toast.show(`تم تطبيق الكوبون ${applied.code} — خصم ${applied.discountAmount} ر.س.`);
+    toast.show(`تم تطبيق الكوبون ${applied.code} — خصم ${prefs.formatPrice(applied.discountAmount)}.`);
     cart.openDrawer();
   } catch (err) {
     toast.show(err instanceof Error ? err.message : 'تعذر تطبيق الكوبون.', 'error');
@@ -181,7 +183,7 @@ async function applyCouponToBag(code) {
                   {{ coupon.code }}
                 </span>
                 <span class="text-xs font-semibold text-[#181615]">
-                  {{ coupon.discountType === 'percent' ? `خصم ${coupon.discountValue}%` : `خصم ${coupon.discountValue} ر.س` }}
+                  {{ coupon.discountType === 'percent' ? `خصم ${coupon.discountValue}%` : `خصم ${prefs.formatPrice(coupon.discountValue)}` }}
                 </span>
               </div>
 
@@ -191,7 +193,7 @@ async function applyCouponToBag(code) {
                 <span>الفئة: {{ coupon.category }}</span>
                 <span aria-hidden="true">·</span>
                 <span>
-                  {{ coupon.minOrder > 0 ? `الحد الأدنى ${coupon.minOrder} ر.س` : 'بدون حد أدنى' }}
+                  {{ coupon.minOrder > 0 ? `الحد الأدنى ${prefs.formatPrice(coupon.minOrder)}` : 'بدون حد أدنى' }}
                 </span>
                 <span aria-hidden="true">·</span>
                 <span>ينتهي {{ coupon.expiresAt }}</span>

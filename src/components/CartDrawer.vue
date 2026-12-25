@@ -3,10 +3,12 @@ import { Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-vue-next';
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useCartStore } from '@/src/stores/cart.js';
+import { usePreferencesStore } from '@/src/stores/preferences.js';
 import { useToastStore } from '@/src/stores/toast.js';
 
 const router = useRouter();
 const cart = useCartStore();
+const prefs = usePreferencesStore();
 const toast = useToastStore();
 
 const couponInput = ref('');
@@ -23,7 +25,7 @@ async function handleApplyCoupon() {
   try {
     const applied = await cart.applyCoupon(couponInput.value);
     couponInput.value = '';
-    toast.show(`تم تطبيق كود ${applied.code} (خصم ${applied.discountAmount} ر.س).`);
+    toast.show(`تم تطبيق كود ${applied.code} (خصم ${prefs.formatPrice(applied.discountAmount)}).`);
   } catch (err) {
     toast.show(err instanceof Error ? err.message : 'تعذر تطبيق الكوبون.', 'error');
   } finally {
@@ -50,14 +52,14 @@ async function handleApplyCoupon() {
         <div class="flex items-center justify-between border-b border-[rgba(24,22,21,0.09)] px-6 py-4">
           <div class="flex items-center gap-2.5">
             <ShoppingBag class="h-5 w-5 text-[#7A2E3A]" aria-hidden="true" />
-            <h2 class="text-lg font-semibold text-[#181615]">حقيبة التسوق</h2>
+            <h2 class="text-lg font-semibold text-[#181615]">{{ prefs.t('cartTitle') }}</h2>
             <span class="font-mono-num text-sm text-[#625D58]">({{ cart.itemCount }})</span>
           </div>
           <button
             type="button"
             @click="cart.closeDrawer()"
             class="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg text-[#625D58] hover:bg-[#F3F1ED] hover:text-[#181615]"
-            aria-label="إغلاق الحقيبة"
+            :aria-label="prefs.t('closeBag')"
           >
             <X class="h-5 w-5" />
           </button>
@@ -66,15 +68,13 @@ async function handleApplyCoupon() {
         <!-- Free shipping notice -->
         <div class="border-b border-[rgba(24,22,21,0.07)] bg-[#F3F1ED] px-6 py-3 text-xs text-[#625D58]">
           <template v-if="cart.subtotal === 0">
-            شحن مجاني للطلبات بقيمة <span class="font-mono-num font-semibold text-[#181615]">350 ر.س</span> فأكثر.
+            {{ prefs.t('freeShipPromo', { amount: prefs.formatPrice(350) }) }}
           </template>
           <template v-else-if="cart.amountToFreeShipping > 0">
-            أضف منتجات بقيمة
-            <span class="font-mono-num font-semibold text-[#7A2E3A]">{{ cart.amountToFreeShipping }} ر.س</span>
-            للحصول على شحن مجاني.
+            {{ prefs.t('freeShipRemain', { amount: prefs.formatPrice(cart.amountToFreeShipping) }) }}
           </template>
           <template v-else>
-            تم تفعيل الشحن المجاني لطلبك.
+            {{ prefs.t('freeShipActive') }}
           </template>
         </div>
 
@@ -82,14 +82,14 @@ async function handleApplyCoupon() {
         <div class="flex-1 overflow-y-auto px-6 py-5">
           <div v-if="cart.items.length === 0" class="flex h-full flex-col items-center justify-center text-center py-12">
             <ShoppingBag class="h-10 w-10 text-[#625D58]/50" aria-hidden="true" />
-            <p class="mt-4 text-base font-medium text-[#181615]">حقيبة التسوق فارغة</p>
-            <p class="mt-1 text-sm text-[#625D58]">تصفحي مجموعة أوريليا لاختيار مستحضراتك المفضلة.</p>
+            <p class="mt-4 text-base font-medium text-[#181615]">{{ prefs.t('cartEmptyTitle') }}</p>
+            <p class="mt-1 text-sm text-[#625D58]">{{ prefs.t('cartEmptyBody') }}</p>
             <button
               type="button"
               @click="cart.closeDrawer(); router.push('/shop')"
               class="mt-6 rounded-lg bg-[#181615] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#7A2E3A] transition-colors"
             >
-              تصفح المتجر
+              {{ prefs.t('browseShop') }}
             </button>
           </div>
 
@@ -148,7 +148,7 @@ async function handleApplyCoupon() {
                   </div>
 
                   <span class="font-mono-num text-sm font-semibold text-[#181615]">
-                    {{ line.product.price * line.quantity }} ر.س
+                    {{ prefs.formatPrice(line.product.price * line.quantity) }}
                   </span>
                 </div>
               </div>
@@ -163,7 +163,7 @@ async function handleApplyCoupon() {
             <input
               v-model="couponInput"
               type="text"
-              placeholder="كود الخصم (مثال: GLOW20)"
+              :placeholder="prefs.t('couponPlaceholder')"
               class="font-mono-num h-9 flex-1 rounded-lg border border-[rgba(24,22,21,0.14)] bg-[#FAF9F7] px-3 text-xs uppercase text-[#181615] placeholder:normal-case focus:border-[#7A2E3A] focus:outline-none"
             />
             <button
@@ -171,39 +171,39 @@ async function handleApplyCoupon() {
               :disabled="applyingCoupon"
               class="h-9 rounded-lg border border-[rgba(24,22,21,0.16)] bg-[#FAF9F7] px-3.5 text-xs font-semibold text-[#181615] hover:bg-[#F3F1ED]"
             >
-              تطبيق
+              {{ prefs.t('apply') }}
             </button>
           </form>
 
           <div class="space-y-2 text-sm">
             <div class="flex justify-between text-[#625D58]">
-              <span>المجموع الفرعي</span>
-              <span class="font-mono-num text-[#181615]">{{ cart.subtotal }} ر.س</span>
+              <span>{{ prefs.t('subtotal') }}</span>
+              <span class="font-mono-num text-[#181615]">{{ prefs.formatPrice(cart.subtotal) }}</span>
             </div>
 
             <div v-if="cart.appliedCoupon" class="flex items-center justify-between text-[#7A2E3A]">
               <div class="flex items-center gap-2">
-                <span class="font-mono-num text-xs font-semibold">كوبون {{ cart.appliedCoupon.code }}</span>
+                <span class="font-mono-num text-xs font-semibold">{{ cart.appliedCoupon.code }}</span>
                 <button
                   type="button"
                   @click="cart.removeCoupon()"
                   class="text-xs underline text-[#625D58] hover:text-[#181615]"
                 >
-                  إزالة
+                  {{ prefs.t('remove') }}
                 </button>
               </div>
-              <span class="font-mono-num font-semibold">- {{ cart.discountAmount }} ر.س</span>
+              <span class="font-mono-num font-semibold">- {{ prefs.formatPrice(cart.discountAmount) }}</span>
             </div>
 
             <div class="flex justify-between text-[#625D58]">
-              <span>الشحن</span>
+              <span>{{ prefs.t('shipping') }}</span>
               <span class="font-mono-num text-[#181615]">
-                {{ cart.shippingFee === 0 ? 'مجاني' : `${cart.shippingFee} ر.س` }}
+                {{ cart.shippingFee === 0 ? prefs.t('free') : prefs.formatPrice(cart.shippingFee) }}
               </span>
             </div>
             <div class="flex justify-between border-t border-[rgba(24,22,21,0.08)] pt-2 text-base font-semibold text-[#181615]">
-              <span>الإجمالي</span>
-              <span class="font-mono-num">{{ cart.total }} ر.س</span>
+              <span>{{ prefs.t('total') }}</span>
+              <span class="font-mono-num">{{ prefs.formatPrice(cart.total) }}</span>
             </div>
           </div>
 
@@ -212,7 +212,7 @@ async function handleApplyCoupon() {
             @click="proceedToCheckout"
             class="mt-4 w-full rounded-lg bg-[#7A2E3A] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#61232D]"
           >
-            إتمام الطلب الآن
+            {{ prefs.t('checkoutNow') }}
           </button>
         </div>
       </aside>
